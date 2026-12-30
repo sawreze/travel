@@ -60,7 +60,7 @@ const ko = {
     busan: '부산 바다 보기',
     jeju: '제주 자연 보기',
     jump: '내 일정 보기 ↓',
-    credit: '영상: VISITKOREA 공식 YouTube',
+    credit: '배경 영상: Nesnad, 위키미디어 커먼즈 (CC BY-SA 4.0)',
     tourKey: {
       label: '영상 API 인증키',
       ph: '인증키 붙여넣기',
@@ -108,6 +108,7 @@ const ko = {
   },
   spots: {
     title: '관광지 고르기',
+    directions: '길찾기',
     dayPick: '담을 날짜',
     search: '관광지 검색',
     searchPh: '이름이나 설명으로 찾기',
@@ -215,7 +216,7 @@ const en = {
     busan: 'Busan beaches',
     jeju: 'Jeju nature',
     jump: 'See my trip ↓',
-    credit: 'Video: VISITKOREA official YouTube',
+    credit: 'Background video: Nesnad, Wikimedia Commons (CC BY-SA 4.0)',
     tourKey: {
       label: 'Video API key',
       ph: 'Paste key',
@@ -263,6 +264,7 @@ const en = {
   },
   spots: {
     title: 'Pick attractions',
+    directions: 'Directions',
     dayPick: 'Add to',
     search: 'Search attractions',
     searchPh: 'Search by name or description',

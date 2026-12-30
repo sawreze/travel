@@ -4,7 +4,7 @@ import { COPY, LANG_KEY, won, dur, dayLabel } from './i18n.js';
 import { currentUser, signOut } from './auth.js';
 import Auth from './Auth.jsx';
 import HeroVideo from './HeroVideo.jsx';
-import TourKey from './TourKey.jsx';
+import { directionsUrl } from './directions.js';
 import HeaderMenu from './HeaderMenu.jsx';
 import RegionView from './RegionView.jsx';
 import logoLight from './assets/kote-logo.png';
@@ -442,6 +442,7 @@ function Planner({ storageKey, lang, t, city, setCity, cat, setCat, q, setQ }) {
               </div>
               <div className="foot">
                 <span className="meta">{s.fee ? t.spots.fee(won(s.fee, lang)) : t.spots.free}</span>
+                <a className="dir-link" href={directionsUrl(s)} target="_blank" rel="noopener noreferrer">{t.spots.directions}</a>
                 <button className="btn sm" disabled={planned.has(s.id)} onClick={() => addSpot(s.id)}>
                   {planned.has(s.id) ? t.spots.added : t.spots.add(day + 1)}
                 </button>
@@ -556,6 +557,13 @@ function Planner({ storageKey, lang, t, city, setCity, cat, setCat, q, setQ }) {
   );
 }
 
+// 예전 버전이 탭에 저장해 둔 영상 API 키를 지웁니다. 이 앱은 더 이상 키를 쓰지 않습니다.
+try {
+  sessionStorage.removeItem('travel-planner:tour-key');
+} catch {
+  /* 저장소를 쓸 수 없는 환경이면 무시합니다 */
+}
+
 export default function App() {
   const [lang, setLang] = useState(() => (localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ko'));
   const [user, setUser] = useState(currentUser);
@@ -654,7 +662,6 @@ export default function App() {
             <button className="pill" type="button" onClick={() => goTo('부산')}><NatureIcon />{t.hero.busan}</button>
             <button className="pill" type="button" onClick={() => goTo('제주')}><NatureIcon />{t.hero.jeju}</button>
           </div>
-          <TourKey t={t} />
         </div>
       </section>
 
