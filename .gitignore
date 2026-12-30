@@ -17,3 +17,8 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 *.local
+
+# secrets (never commit)
+.env
+.env.*
+!.env.example
