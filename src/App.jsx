@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { initMotion } from './motion.js';
 import { COPY, LANG_KEY, won, dur, dayLabel } from './i18n.js';
 import { currentUser, signOut } from './auth.js';
@@ -187,18 +187,23 @@ async function fetchPhotos(titles, signal, size = 640) {
   return out;
 }
 
+// 팝업을 닫았다 다시 열 때 사진 목록을 또 받아오지 않도록 기억해 둡니다.
+let photoCache = null;
+
 const isWide = () => window.matchMedia('(min-width: 900px)').matches;
 
 function Destinations({ t, lang, onPlan }) {
-  const [photos, setPhotos] = useState({});
-  const [state, setState] = useState('loading');
+  const [photos, setPhotos] = useState(() => photoCache ?? {});
+  const [state, setState] = useState(photoCache ? 'done' : 'loading');
   const [active, setActive] = useState(null); // 펼친 지역: 카드 줄 바로 아래에 열립니다.
   const [cols, setCols] = useState(() => (isWide() ? 5 : 2));
   const [big, setBig] = useState(null); // 펼친 지역의 큰 사진
   useEffect(() => {
+    if (photoCache) return undefined;
     const ctrl = new AbortController();
     fetchPhotos(DESTS.map((d) => d.wiki), ctrl.signal)
       .then((m) => {
+        photoCache = m;
         setPhotos(m);
         setState('done');
       })
@@ -277,12 +282,69 @@ function Destinations({ t, lang, onPlan }) {
   });
 
   return (
-    <section className="dest-section" id="destinations" aria-labelledby="dest-title">
+    <section className="dest-section" aria-labelledby="dest-title">
       {active && <div className="dest-dim" aria-hidden="true" onClick={() => setActive(null)} />}
       <h2 id="dest-title">{t.dest.title}</h2>
       <ul className="dest-grid">{items}</ul>
       <p className="dest-credit">{t.dest.credit}</p>
     </section>
+  );
+}
+
+// 관광지 팝업: 메인 화면을 살짝 어둡게 덮고 그 앞에 지역 카드를 띄웁니다. X, 바깥 클릭, Esc로 닫습니다.
+function DestOverlay({ t, lang, onClose, onPlan }) {
+  const rootRef = useRef(null);
+
+  // 열려 있는 동안 뒤쪽 화면 스크롤을 막고, 닫히면 눌렀던 버튼으로 포커스를 돌려줍니다.
+  useEffect(() => {
+    const opener = document.activeElement;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    rootRef.current?.focus({ preventScroll: true });
+    return () => {
+      html.style.overflow = prev;
+      const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector('.menu-btn');
+      back?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const root = rootRef.current;
+      if (!root) return;
+      if (e.key === 'Escape') {
+        // 지역 상세가 펼쳐져 있으면 그것부터 닫습니다(Destinations가 처리).
+        if (!root.querySelector('.dest-panel')) onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length > 0);
+      const first = items[0];
+      const last = items[items.length - 1];
+      const now = document.activeElement;
+      if (e.shiftKey && (now === first || now === root)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (now === last || !root.contains(now))) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  return (
+    <div className="dest-overlay" id="dest-overlay" role="dialog" aria-modal="true" aria-labelledby="dest-title" tabIndex={-1} ref={rootRef}>
+      <div className="dest-scrim" aria-hidden="true" onClick={onClose} />
+      <button className="dest-overlay-close" type="button" aria-label={t.dest.closeAll} onClick={onClose}>
+        <span aria-hidden="true">✕</span>
+      </button>
+      <div className="dest-overlay-inner">
+        <Destinations t={t} lang={lang} onPlan={onPlan} />
+      </div>
+    </div>
   );
 }
 
@@ -573,6 +635,7 @@ export default function App() {
   const [cat, setCat] = useState('전체');
   const [q, setQ] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [destOpen, setDestOpen] = useState(false); // 관광지 팝업
   const [theme, setTheme] = useState(readTheme);
   const t = COPY[lang];
 
@@ -600,6 +663,12 @@ export default function App() {
     document.getElementById('spots')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
 
+  // 팝업에서 지역을 고르면 팝업을 닫은 뒤 그 지역의 관광지 목록으로 이동합니다.
+  const planFromOverlay = (c) => {
+    setDestOpen(false);
+    requestAnimationFrame(() => goTo(c));
+  };
+
   const onAuthDone = (u, isNew) => {
     setUser(u);
     setAuth(null);
@@ -620,7 +689,9 @@ export default function App() {
           KOREA TRIP
         </a>
         <nav aria-label="주요 메뉴">
-          <a href="#spots">{t.nav.spots}</a>
+          <button className="nav-btn" type="button" aria-haspopup="dialog" aria-expanded={destOpen} onClick={() => setDestOpen(true)}>
+            {t.nav.spots}
+          </button>
           <a href="#planner">{t.nav.planner}</a>
         </nav>
         <div className="account">
@@ -644,6 +715,7 @@ export default function App() {
           open={menuOpen}
           onToggle={() => setMenuOpen((o) => !o)}
           onClose={() => setMenuOpen(false)}
+          onDestinations={() => setDestOpen(true)}
           theme={theme}
           onTheme={setTheme}
           t={t}
@@ -667,8 +739,6 @@ export default function App() {
 
       <a className="jump" href="#planner">{t.hero.jump}</a>
 
-      <Destinations t={t} lang={lang} onPlan={goTo} />
-
       <div className="stage">
         <Planner
           key={storageKey}
@@ -686,6 +756,7 @@ export default function App() {
 
       <footer className="note">{t.footer}</footer>
 
+      {destOpen && <DestOverlay t={t} lang={lang} onClose={() => setDestOpen(false)} onPlan={planFromOverlay} />}
       {auth && <Auth mode={auth} onMode={setAuth} onClose={() => setAuth(null)} onDone={onAuthDone} t={t} />}
       {notice && <p className="notice" role="status">{notice}</p>}
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 // 헤더 햄버거 메뉴: 바로가기 링크와 설정(테마)
-export default function HeaderMenu({ open, onToggle, onClose, theme, onTheme, t }) {
+export default function HeaderMenu({ open, onToggle, onClose, onDestinations, theme, onTheme, t }) {
   const M = t.menu;
   const wrapRef = useRef(null);
 
@@ -38,8 +38,17 @@ export default function HeaderMenu({ open, onToggle, onClose, theme, onTheme, t 
       {open && (
         <div className="menu-panel" id="site-menu">
           <p className="menu-title">{M.links}</p>
-          <a href="#destinations" onClick={onClose}>{M.destinations}</a>
-          <a href="#spots" onClick={onClose}>{M.spots}</a>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              onClose();
+              onDestinations();
+            }}
+          >
+            {M.spots}
+          </button>
+          <a href="#spots" onClick={onClose}>{t.spots.title}</a>
           <a href="#planner" onClick={onClose}>{M.planner}</a>
           <p className="menu-title">{M.settings}</p>
           <fieldset className="theme-opts">

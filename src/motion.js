@@ -82,6 +82,7 @@ export function initMotion() {
     if (seen.has(el)) return;
     seen.add(el);
     const i = Array.from(el.parentElement?.children ?? []).indexOf(el) % 8;
+    const scroller = el.closest('.dest-overlay') ?? undefined; // 팝업 안의 항목은 팝업 자체의 스크롤을 기준으로 뜹니다.
     gsap.fromTo(
       el,
       { opacity: 0, y: 22 },
@@ -92,7 +93,7 @@ export function initMotion() {
         ease: 'power2.out',
         delay: i * 0.07,
         clearProps: 'opacity,transform',
-        scrollTrigger: { trigger: el, start: 'top 94%', once: true },
+        scrollTrigger: { trigger: el, scroller, start: 'top 94%', once: true },
       },
     );
   };
@@ -103,6 +104,10 @@ export function initMotion() {
   scan(document.body);
   const observer = new MutationObserver((records) => {
     for (const r of records) r.addedNodes.forEach((n) => n.nodeType === 1 && scan(n));
+    // 화면에서 사라진 항목(닫힌 팝업 등)의 트리거를 정리합니다.
+    if (records.some((r) => r.removedNodes.length)) {
+      ScrollTrigger.getAll().forEach((st) => st.trigger && !st.trigger.isConnected && st.kill());
+    }
   });
   observer.observe(document.body, { childList: true, subtree: true });
 

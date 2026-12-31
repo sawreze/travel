@@ -22,7 +22,7 @@ export default function RegionView({ d, t, lang, photo, spots, onClose, onPlan }
         {photo && <img src={photo} alt={T.alt(d)} />}
         <div className="region-shade" aria-hidden="true" />
         <button className="region-close" type="button" onClick={onClose}>
-          {T.close} <span aria-hidden="true">✕</span>
+          <span aria-hidden="true">←</span> {T.back}
         </button>
         <div className="region-head">
           <h2 id="region-title" className="region-en" tabIndex={-1} ref={titleRef}>{d.en}</h2>

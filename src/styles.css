@@ -83,7 +83,7 @@ input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid #d3dbe
 /* ───── 상단 바 · 히어로 ───── */
 .app{max-width:none;margin:0;padding:0 0 48px}
 .layout{max-width:1200px;margin:0 auto;padding:0 14px}
-.jump{margin:0 14px 14px}
+.jump{margin:14px}
 .note{padding:0 14px}
 .topbar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;color:#fff}
 .topbar .logo{font-size:1.5rem;letter-spacing:.04em;color:#fff;text-decoration:none}
@@ -91,9 +91,10 @@ input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid #d3dbe
 .topbar nav a{color:#fff;text-decoration:none}
 .topbar .pill{min-height:40px;padding:0 16px;font-size:.9rem}
 .hero{position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:#1b2a4a}
-.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
-.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.6))}
-.hero-body{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;padding:96px 20px 64px;text-align:center}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;filter:contrast(1.14) saturate(1.25);transition:opacity .6s ease}
+.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,12,24,.12),rgba(6,12,24,.34))}
+.hero-body{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;padding:96px 20px 64px;text-align:center;text-shadow:0 2px 18px rgba(6,12,24,.55)}
+.hero-body .pill{text-shadow:none}
 .hero h1{font-size:clamp(3rem,11vw,8rem);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
 .hero-kicker{font-size:.85rem;font-weight:700;letter-spacing:.2em;opacity:.9}
 .hero-sub{max-width:36em;font-size:1rem;opacity:.92;word-break:keep-all}
@@ -163,7 +164,7 @@ html[data-theme="dark"] .logo-dark{display:block}
 /* 좁은 폰에서 탑바 항목(로고·로그인·회원가입·언어·메뉴)이 서로 밀리거나 잘리지 않도록 한 단계 더 줄입니다. */
 @media (max-width:480px){.logo-mark{height:18px}.logo{gap:4px}.topbar .logo{font-size:.875rem}.topbar{gap:4px;padding:8px}.account{gap:2px}.topbar .btn-outline{padding:0 6px;font-size:.8rem}.lang{width:auto;min-width:36px;flex:none}}
 /* ── 고정 상단바 아래에 가려지지 않게 ── */
-#spots,#planner,#destinations,.stage{scroll-margin-top:84px}
+#spots,#planner,.stage{scroll-margin-top:84px}
 .app{overflow-x:clip}
 /* ── 여행지: 카드는 그대로 두고, 누르면 그 카드 줄 아래에 펼칩니다 ── */
 .dest-grid{position:relative;z-index:41}
@@ -181,7 +182,7 @@ html[data-theme="dark"] .logo-dark{display:block}
 .region-media>img,.region-video{object-fit:cover}
 .region-embed iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0}
 .region-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,22,.5),rgba(8,12,22,.1) 30%,rgba(8,12,22,.25) 55%,rgba(8,12,22,.85))}
-.region-close{position:absolute;top:84px;right:20px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
+.region-close{position:absolute;top:20px;left:max(20px,calc(50% - 560px));z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
 .region-close:hover{background:rgba(255,255,255,.22)}
 .region-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .region-head{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 20px 48px max(20px,calc(50% - 560px));box-sizing:border-box;text-shadow:0 2px 14px rgba(0,0,0,.35)}
@@ -201,7 +202,7 @@ html[data-theme="dark"] .logo-dark{display:block}
 .region-spot .meta{margin:4px 0 0;font-size:.85rem;color:#5b6777}
 .region-spot .desc{margin:6px 0 0;word-break:keep-all;color:#2b3446}
 .region-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px}
-@media (max-width:720px){.region-close{top:76px;right:14px}.region-head{padding:0 16px 36px}.region-body{padding:24px 16px 44px}.region-spot{grid-template-columns:40px minmax(0,1fr)}}
+@media (max-width:720px){.region-close{top:14px;left:14px}.region-head{padding:0 16px 36px}.region-body{padding:24px 16px 44px}.region-spot{grid-template-columns:40px minmax(0,1fr)}}
 html[data-theme="dark"] .region{color:#e6ebf5}
 html[data-theme="dark"] .region-media{background:#0b1120}
 html[data-theme="dark"] .region-body{background:#171f2e}
@@ -214,7 +215,28 @@ html[data-theme="dark"] .dest-dim{background:rgba(0,0,0,.55)}
 .ico{display:inline-flex;width:20px;height:20px;margin-right:8px;flex-shrink:0}
 .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
+/* ── 관광지 팝업: 메인 화면 위에 지역 카드를 띄웁니다. 테마와 상관없이 어두운 막 위라서 글자는 밝게 둡니다 ── */
+.nav-btn{all:unset;cursor:pointer;color:inherit}
+.nav-btn:focus-visible{outline:3px solid #2f6fed;outline-offset:4px;border-radius:4px}
+.dest-overlay{position:fixed;inset:0;z-index:90;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;outline:none}
+.dest-scrim{position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,12,22,.95) 70px,rgba(8,12,22,.6) 140px);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:destDim .35s ease both}
+.dest-overlay-inner{position:relative;z-index:1;width:min(1200px,100%);margin:0 auto}
+.dest-overlay .dest-section{padding:28px 20px 40px}
+.dest-overlay .dest-section h2{color:#fff;padding-right:64px}
+.dest-overlay .dest-credit{color:#d5dcea}
+.dest-overlay .region{scroll-margin-top:0}
+.dest-overlay .dest-panel{animation-name:destDim}
+.dest-overlay-close{position:fixed;top:16px;right:28px;z-index:2;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(8,12,22,.78);color:#fff;font:inherit;font-size:1.25rem;line-height:1;cursor:pointer}
+.dest-overlay-close:hover{background:#fff;color:#1c2a44}
+.dest-overlay-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:720px){.dest-overlay .dest-section{padding:22px 14px 32px}.dest-overlay-close{top:12px;right:16px;width:44px;height:44px}}
+.menu-panel button{padding:8px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.menu-panel button:hover{background:#eef3ff}
+html[data-theme="dark"] .menu-panel button:hover{background:#243049}
+
 /* ── 메인 배경 영상 출처 표기 ── */
+.hero-credit a{color:inherit;text-decoration:none}
+.hero-credit a:hover{text-decoration:underline}
 .hero-credit{position:absolute;right:14px;bottom:12px;z-index:3;margin:0;font-size:.75rem;opacity:.85;color:#fff}
 
 /* ── 자연 아이콘 색: 부담스럽지 않은 파란색 ── */
@@ -275,7 +297,7 @@ html[data-theme="dark"] .auth-form input{background:#0f1624;color:#e6ebf5}
 html[data-theme="dark"] .jump{background:#2f6fed}
 
 /* ── 관광지 · 내 일정: 주변을 살짝 어둡게 깔고 가운데 배치 ── */
-.stage{margin-top:28px;padding:40px 0 56px;background:#2a3550}
+.stage{margin-top:0;padding:40px 0 56px;background:#2a3550}
 .stage .layout{max-width:1120px;margin:0 auto;padding:0 14px;align-items:start}
 .stage .panel>h2,.stage #planner>h2{text-align:center}
 .stage .row{justify-content:center}
